@@ -3,8 +3,8 @@ package com.example.examplemod.common.network;
 import com.example.examplemod.core.TutienVfx;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.PacketFlow;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.protocol.PacketFlow;
+import net.minecraftforge.network.SimpleChannel;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -26,7 +26,7 @@ public record VfxRequestPacket(int entityId, double x, double y, double z, Tutie
     }
 
     public static void register(SimpleChannel channel) {
-        channel.messageBuilder(VfxRequestPacket.class, TutienNetwork.nextIndex(), PacketFlow.SERVER_TO_CLIENT)
+        channel.messageBuilder(VfxRequestPacket.class, TutienNetwork.nextIndex()).direction(PacketFlow.SERVER_TO_CLIENT)
                 .encoder(VfxRequestPacket::encode)
                 .decoder(VfxRequestPacket::new)
                 .consumerMainThread(VfxRequestPacket::handle)

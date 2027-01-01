@@ -6,8 +6,8 @@ import com.example.examplemod.events.TutienEvents;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.PacketFlow;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.protocol.PacketFlow;
+import net.minecraftforge.network.SimpleChannel;
 
 /**
  * Client -> server: the player requests a realm breakthrough (trúc cảnh).
@@ -20,7 +20,7 @@ public record BreakthroughRequestPacket() implements TutienPacket {
     }
 
     public static void register(SimpleChannel channel) {
-        channel.messageBuilder(BreakthroughRequestPacket.class, TutienNetwork.nextIndex(), PacketFlow.CLIENT_TO_SERVER)
+        channel.messageBuilder(BreakthroughRequestPacket.class, TutienNetwork.nextIndex()).direction(PacketFlow.CLIENT_TO_SERVER)
                 .encoder(BreakthroughRequestPacket::encode)
                 .decoder(BreakthroughRequestPacket::new)
                 .consumerMainThread(BreakthroughRequestPacket::handle)

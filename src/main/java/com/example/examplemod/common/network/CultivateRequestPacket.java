@@ -5,8 +5,8 @@ import com.example.examplemod.core.TutienRealmManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.PacketFlow;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.protocol.PacketFlow;
+import net.minecraftforge.network.SimpleChannel;
 
 /**
  * Client -> server: request the server to advance cultivation (tọa đán / đỉnh cảnh).
@@ -19,7 +19,7 @@ public record CultivateRequestPacket(double amount) implements TutienPacket {
     }
 
     public static void register(SimpleChannel channel) {
-        channel.messageBuilder(CultivateRequestPacket.class, TutienNetwork.nextIndex(), PacketFlow.CLIENT_TO_SERVER)
+        channel.messageBuilder(CultivateRequestPacket.class, TutienNetwork.nextIndex()).direction(PacketFlow.CLIENT_TO_SERVER)
                 .encoder(CultivateRequestPacket::encode)
                 .decoder(CultivateRequestPacket::new)
                 .consumerMainThread(CultivateRequestPacket::handle)
