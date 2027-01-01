@@ -7,7 +7,7 @@ import com.example.examplemod.common.network.TutienNetwork;
 import com.example.examplemod.client.ui.TutienRealmLookupScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.InputConstants;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;

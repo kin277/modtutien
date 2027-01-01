@@ -2,7 +2,7 @@ package com.example.examplemod.common.network;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.protocol.PacketFlow;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.SimpleChannel;
 
 /**
@@ -16,7 +16,7 @@ public record TribulationResultPacket(String message, int realmTier, int entityI
     }
 
     public static void register(SimpleChannel channel) {
-        channel.messageBuilder(TribulationResultPacket.class, TutienNetwork.nextIndex()).direction(PacketFlow.SERVER_TO_CLIENT)
+        channel.messageBuilder(TribulationResultPacket.class, TutienNetwork.nextIndex(), NetworkDirection.SERVER_TO_CLIENT)
                 .encoder(TribulationResultPacket::encode)
                 .decoder(TribulationResultPacket::new)
                 .consumerMainThread(TribulationResultPacket::handle)
