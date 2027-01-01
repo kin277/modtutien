@@ -18,6 +18,8 @@ import org.slf4j.Logger;
 
 import com.example.examplemod.client.FlightHandler;
 import com.example.examplemod.client.TutienHud;
+import com.example.examplemod.client.TutienVfxHandler;
+import com.example.examplemod.common.TutienParticles;
 import com.example.examplemod.common.TutienRegistrar;
 import com.example.examplemod.common.network.TutienNetwork;
 import com.example.examplemod.core.TutienRealmManager;
@@ -58,6 +60,9 @@ public final class Tutien {
         // Attributes must register before FMLCommonSetupEvent: EntityAttributeModificationEvent
         // (which adds them to entity types) fires after registration and before common setup.
         TutienRegistrar.register(modBusGroup);
+        // Particle types register on the same bus, before client setup, so the
+        // RegisterParticleProvidersEvent (client) can resolve them.
+        TutienParticles.register(modBusGroup);
 
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
@@ -80,6 +85,7 @@ public final class Tutien {
             // registered explicitly (they cannot be subscribed via @Mod.EventBusSubscriber).
             TutienHud.registerOverlays();
             FlightHandler.register();
+            TutienVfxHandler.register();
             LOGGER.info("[TuTien] Client setup complete");
         });
     }

@@ -69,6 +69,8 @@ public final class TribulationManager {
                 "[Tu Tiên] Thiên kiếp giáng xuống! Vượt lên " + target.displayNameVN + " cần vượt qua kiếp nạn."));
         TutienNetwork.broadcastTribulation(player, Component.literal(
                 "[Thiên Kiếp] Thiên kiếp đang giáng xuống " + player.getDisplayName().getString()), target.tier());
+        // Dark aura VFX announces the tribulation to tracking clients
+        TutienNetwork.broadcastVfx(player, com.example.examplemod.core.TutienVfx.TRIBULATION);
     }
 
     /** Advance one tick for all active tribulations. Called from the server tick loop. */
@@ -144,6 +146,8 @@ public final class TribulationManager {
                 "[Tu Tiên] Vượt qua thiên kiếp! Cập nhập cảnh giới: " + target.displayNameVN));
         TutienNetwork.broadcastTribulation(player, Component.literal(
                 "[" + TutienRealm.LAST.name() + "] " + player.getDisplayName().getString() + " vượt kiếp thành công, lên " + target.displayNameVN), target.tier());
+        // Golden burst VFX for the successful breakthrough
+        TutienNetwork.broadcastVfx(player, com.example.examplemod.core.TutienVfx.BREAKTHROUGH);
 
         com.example.examplemod.core.TutienRealmManager.INSTANCE.persist(player.level(), player.getUUID());
         TutienNetwork.syncTo(player);
