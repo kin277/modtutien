@@ -102,9 +102,69 @@ public class CultivationState {
         return realmProgress;
     }
 
-    /** Effective cultivation power: realm multiplier * sub-tier factor. */
+    /** Effective cultivation power: realm multiplier * sub-tier factor * body multiplier. */
     public double effectivePower() {
-        return currentRealm().effectivePower(subTierProgress());
+        return currentRealm().effectivePower(subTierProgress()) * bodyMultiplier();
+    }
+
+    /** Effective cultivation rate: base rate + body bonus. */
+    public double effectiveCultivationRate() {
+        return cultivationRate + bodyRateBonus();
+    }
+
+    // ---- Body constitution (thể chất) ----
+
+    /** The current body type, or {@link BodyTypes#PHAM_NHAN} if unset/unknown. */
+    public BodyType currentBody() {
+        return BodyTypes.byId(bodyType).orElse(BodyTypes.PHAM_NHAN);
+    }
+
+    /** Whether the player can currently learn the given body type. */
+    public boolean canLearnBody(String bodyId) {
+        BodyType body = BodyTypes.byId(bodyId).orElse(null);
+        if (body == null || body.id().equals(bodyType)) {
+            return false;
+        }
+        return body.isUnlocked(realmTier, enlightenment);
+    }
+
+    /**
+     * Learn a body constitution. Returns true if the player met the requirements and
+     * the body was applied; false otherwise (unknown body, already has it, or requirements
+     * not yet met).
+     */
+    public boolean learnBody(String bodyId) {
+        BodyType body = BodyTypes.byId(bodyId).orElse(null);
+        if (body == null || body.id().equals(bodyType)) {
+            return false;
+        }
+        if (!body.isUnlocked(realmTier, enlightenment)) {
+            return false;
+        }
+        this.bodyType = body.id();
+        this.bodyProgress = 1.0;
+        return true;
+    }
+
+    /** Progress (0..1) toward unlocking the given body type, or 0 if unknown. */
+    public double bodyUnlockProgress(String bodyId) {
+        BodyType body = BodyTypes.byId(bodyId).orElse(null);
+        return body == null ? 0.0 : body.unlockProgress(realmTier, enlightenment);
+    }
+
+    /** Body power multiplier applied on top of the realm power. */
+    private double bodyMultiplier() {
+        return currentBody().effectivePowerMultiplier();
+    }
+
+    /** Body cultivation-rate bonus applied on top of the base rate. */
+    private double bodyRateBonus() {
+        return currentBody().cultivationRateBonus();
+    }
+
+    /** Body damage-reduction fraction (0..1). */
+    public double bodyDefenseReduction() {
+        return currentBody().defenseReduction();
     }
 
     // ---- Cultivation tick ----
@@ -115,7 +175,7 @@ public class CultivationState {
      * realm suppression of the world.
      */
     public double cultivate(double worldSuppression) {
-        double gained = cultivationRate * effectivePower() * (1.0 - worldSuppression * 0.5);
+        double gained = effectiveCultivationRate() * effectivePower() * (1.0 - worldSuppression * 0.5);
         qi += gained;
         if (addProgress(gained * 0.5)) {
             // Breakthrough handled by caller via events
