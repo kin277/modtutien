@@ -24,7 +24,7 @@ import java.lang.reflect.Field;
  * sent to the server via the normal movement packet, so it works in single-player and
  * on servers that permit the player's flight. Server-side enforcement (permission
  * checks / no-fly zones) is a later phase.
- */
+ *
  * <p>{@link MovementInputUpdateEvent} is delivered on its own dedicated event bus
  * (not the mod or forge bus), so {@link #register()} must be invoked during client setup.
  */
