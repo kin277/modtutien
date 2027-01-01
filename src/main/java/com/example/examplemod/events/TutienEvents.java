@@ -71,6 +71,8 @@ public final class TutienEvents {
                 "[Tu Tiên] Vượt cảnh thành công! Cập nhập cảnh giới: " + target.displayNameVN));
         TutienNetwork.broadcastTribulation(player, Component.literal(
                 "[" + Tutien.MODID + "] " + player.getDisplayName().getString() + " vừa vượt lên " + target.displayNameVN), targetTier);
+        // Golden burst VFX for the direct (non-tribulation) breakthrough
+        TutienNetwork.broadcastVfx(player, com.example.examplemod.core.TutienVfx.BREAKTHROUGH);
         TutienRealmManager.INSTANCE.persist(player.level(), player.getUUID());
         TutienNetwork.syncTo(player);
     }

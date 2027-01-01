@@ -165,17 +165,21 @@ public final class TutienEventHandlers {
         if (item == com.example.examplemod.TutienItems.breakthroughPill()) {
             double amount = state.isAtTop() ? 0 : Math.max(1.0, state.progressRequiredForNext() * 0.25);
             state.addProgress(amount);
+            TutienNetwork.sendVfx(player, com.example.examplemod.core.TutienVfx.BREAKTHROUGH);
             player.sendSystemMessage(Component.literal("[Tu Tiên] Đã dùng đột cảnh đan: tăng " + (int) amount + " tiến độ tu vi."));
         } else if (item == com.example.examplemod.TutienItems.enlightenmentStone()) {
             state.setEnlightenment(state.getEnlightenment() + 0.05);
+            TutienNetwork.sendVfx(player, com.example.examplemod.core.TutienVfx.ENLIGHTENMENT);
             player.sendSystemMessage(Component.literal("[Tu Tiên] Minh họa thạch: minh họa tăng 5%."));
         } else if (item == com.example.examplemod.TutienItems.qiPill()) {
             state.setQi(state.getQi() + 50);
+            TutienNetwork.sendVfx(player, com.example.examplemod.core.TutienVfx.QI_AURA);
             player.sendSystemMessage(Component.literal("[Tu Tiên] Khí đan: khí lực +50."));
         } else if (item == com.example.examplemod.TutienItems.realmSealOrb()) {
             // Seal orb: stores current progress as a tangible "seal"; here it grants a small progress boost
             if (!state.isAtTop()) {
                 state.addProgress(Math.max(1.0, state.progressRequiredForNext() * 0.05));
+                TutienNetwork.sendVfx(player, com.example.examplemod.core.TutienVfx.BODY_GLOW);
                 player.sendSystemMessage(Component.literal("[Tu Tiên] Linh châu: cốt linh bị hấp thu, tiến độ tăng."));
             } else {
                 player.sendSystemMessage(Component.literal("[Tu Tiên] Linh châu vô dụng ở cảnh giới tối cao."));

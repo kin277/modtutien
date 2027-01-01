@@ -3,6 +3,7 @@ package com.example.examplemod.common.network;
 import com.example.examplemod.Tutien;
 import com.example.examplemod.core.CultivationState;
 import com.example.examplemod.core.TutienRealmManager;
+import com.example.examplemod.core.TutienVfx;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -40,6 +41,7 @@ public final class TutienNetwork {
         TribulationResultPacket.register(CHANNEL);
         RealmInfoPacket.register(CHANNEL);
         CultivateRequestPacket.register(CHANNEL);
+        VfxRequestPacket.register(CHANNEL);
     }
 
     public static void send(Packet<?> packet, PacketDistributor.PacketTarget target) {
@@ -61,6 +63,21 @@ public final class TutienNetwork {
     public static void broadcastTribulation(Player target, Component message, int tier) {
         CHANNEL.send(new TribulationResultPacket(message.getString(), tier, target.getId()),
                 PacketDistributor.TRACKING_ENTITY_AND_SELF.with(target));
+    }
+
+    /**
+     * Broadcast a visual-effect (VFX) burst to everyone tracking the target entity.
+     * The client spawns the particles at the target's position.
+     */
+    public static void broadcastVfx(Player target, TutienVfx vfx) {
+        CHANNEL.send(new VfxRequestPacket(target.getId(), target.getX(), target.getY(), target.getZ(), vfx),
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(target));
+    }
+
+    /** Send a visual-effect (VFX) burst to a single player, anchored at the player's position. */
+    public static void sendVfx(Player target, TutienVfx vfx) {
+        CHANNEL.send(new VfxRequestPacket(target.getId(), target.getX(), target.getY(), target.getZ(), vfx),
+                PacketDistributor.PLAYER.with(target));
     }
 
     // ---- Base packet helpers ----

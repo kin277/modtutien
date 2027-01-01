@@ -180,6 +180,8 @@ public final class TutienCommands {
         if (state.learnBody(bodyId)) {
             TutienRealmManager.INSTANCE.persist(player.level(), player.getUUID());
             TutienNetwork.syncTo(player);
+            // Purple-gold glow VFX for learning the new body constitution
+            TutienNetwork.broadcastVfx(player, com.example.examplemod.core.TutienVfx.BODY_GLOW);
             ctx.getSource().sendSuccess(() -> Component.literal(
                     "[Tu Tiên] " + player.getDisplayName().getString()
                             + " đã thuần hóa thể chất " + body.displayNameVN() + "!"), true);
