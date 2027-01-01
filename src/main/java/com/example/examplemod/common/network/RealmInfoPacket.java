@@ -3,8 +3,8 @@ package com.example.examplemod.common.network;
 import com.example.examplemod.core.TutienRealm;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.PacketFlow;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.protocol.PacketFlow;
+import net.minecraftforge.network.SimpleChannel;
 
 /**
  * Server -> client: info about one realm, used by the realm lookup (tra cứu cảnh giới) UI.
@@ -26,7 +26,7 @@ public record RealmInfoPacket(int tier, String name, String group, String nextNa
     }
 
     public static void register(SimpleChannel channel) {
-        channel.messageBuilder(RealmInfoPacket.class, TutienNetwork.nextIndex(), PacketFlow.SERVER_TO_CLIENT)
+        channel.messageBuilder(RealmInfoPacket.class, TutienNetwork.nextIndex()).direction(PacketFlow.SERVER_TO_CLIENT)
                 .encoder(RealmInfoPacket::encode)
                 .decoder(RealmInfoPacket::new)
                 .consumerMainThread(RealmInfoPacket::handle)
