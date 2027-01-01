@@ -63,7 +63,7 @@ public final class TutienCommands {
                         .executes(TutienCommands::body)
                         .then(Commands.argument("body", StringArgumentType.string())
                                 .executes(ctx -> bodyLearn(ctx, ctx.getSource().getPlayerOrException(),
-                                        StringArgumentType.getString(ctx, "body"))))))
+                                        StringArgumentType.getString(ctx, "body"))))));
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx, ServerPlayer player) {
