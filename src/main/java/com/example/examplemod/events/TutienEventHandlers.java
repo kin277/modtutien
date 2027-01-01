@@ -57,7 +57,7 @@ public final class TutienEventHandlers {
             // Top realm: only enlightenment grows
             state.setEnlightenment(state.getEnlightenment() + 0.001 * rate);
         } else {
-            double gained = state.getCultivationRate() * state.effectivePower() * rate;
+            double gained = state.effectiveCultivationRate() * state.effectivePower() * rate;
             state.addProgress(gained * 0.5);
         }
 
@@ -78,7 +78,7 @@ public final class TutienEventHandlers {
         }
         var speed = player.getAttributes().getInstance(com.example.examplemod.common.TutienRegistrar.CULTIVATION_SPEED.get());
         if (speed != null) {
-            speed.setBaseValue(state.getCultivationRate());
+            speed.setBaseValue(state.effectiveCultivationRate());
         }
         var suppression = player.getAttributes().getInstance(com.example.examplemod.common.TutienRegistrar.REALM_SUPPRESSION.get());
         if (suppression != null) {
@@ -121,8 +121,11 @@ public final class TutienEventHandlers {
         if (event.getEntity() instanceof Player player && player.level() instanceof net.minecraft.server.level.ServerLevel) {
             CultivationState state = TutienRealmManager.INSTANCE.get(player.getUUID());
             if (!state.isMortal()) {
-                // Realm-based damage reduction: higher realms take proportionally less damage
-                double reduction = Math.min(0.8, 0.02 * state.getRealmTier());
+                // Realm-based damage reduction (higher realms take less) plus the body's
+                // passive defense bonus, capped together at 80%.
+                double realmReduction = 0.02 * state.getRealmTier();
+                double bodyReduction = state.bodyDefenseReduction();
+                double reduction = Math.min(0.8, realmReduction + bodyReduction);
                 event.setAmount((float) (event.getAmount() * (1.0 - reduction)));
             }
         }

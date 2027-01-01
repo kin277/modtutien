@@ -133,7 +133,7 @@ public final class TutienHud {
             int panelX = 8;
             int panelY = 8;
             int panelW = 224;
-            int panelH = mortal ? 30 : 74;
+            int panelH = mortal ? 30 : 90;
 
             // Background
             gg.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0x66000000);
@@ -160,9 +160,19 @@ public final class TutienHud {
                             + "  ·  Phi thăng: " + state.getAscensions(),
                     panelX + 8, panelY + 22, 0xCCCCCC, false);
 
+            // Row 2b: body constitution + its bonuses
+            var body = state.currentBody();
+            if (!body.id().equals(com.example.examplemod.core.BodyTypes.PHAM_NHAN.id())) {
+                gg.drawString(Minecraft.getInstance().font,
+                        "Thể chất: " + body.displayNameVN()
+                                + "  ·  Lực x" + String.format("%.2f", body.effectivePowerMultiplier())
+                                + "  ·  Phòng +" + (int) (body.defenseReduction() * 100) + "%",
+                        panelX + 8, panelY + 34, 0xFFD27A, false);
+            }
+
             // Progress bar with sub-tier threshold ticks (Nhập 25% / Hóa 50% / Đỉnh 75%)
             int barX = panelX + 8;
-            int barY = panelY + 34;
+            int barY = panelY + 46;
             int barW = panelW - 16;
             int barH = 10;
             double progress = state.isAtTop() ? 1.0
@@ -185,14 +195,14 @@ public final class TutienHud {
                     + "/" + state.progressRequiredForNext()
                     + (state.isAtTop() ? " (đỉnh)" : "");
             gg.drawString(Minecraft.getInstance().font, progressText,
-                    panelX + 8, panelY + 50, 0xDDDDDD, false);
+                    panelX + 8, panelY + 62, 0xDDDDDD, false);
 
             // Row 4: derived stats
             gg.drawString(Minecraft.getInstance().font,
                     "Khí lực " + (int) state.getQi()
                             + "  ·  Lực " + String.format("%.1f", state.effectivePower())
                             + "  ·  Minh họa " + (int) (state.getEnlightenment() * 100) + "%",
-                    panelX + 8, panelY + 62, 0xAAAAAA, false);
+                    panelX + 8, panelY + 74, 0xAAAAAA, false);
         }
     }
 

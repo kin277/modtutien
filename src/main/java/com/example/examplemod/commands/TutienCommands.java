@@ -1,11 +1,14 @@
 package com.example.examplemod.commands;
 
+import com.example.examplemod.core.BodyTypes;
 import com.example.examplemod.core.CultivationState;
 import com.example.examplemod.core.TutienRealm;
 import com.example.examplemod.core.TutienRealmManager;
+import com.example.examplemod.common.network.TutienNetwork;
 import com.example.examplemod.events.TutienEvents;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -55,7 +58,12 @@ public final class TutienCommands {
                 .then(Commands.literal("breakthrough")
                         .executes(ctx -> breakthrough(ctx, ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(ctx -> breakthrough(ctx, EntityArgument.getPlayer(ctx, "player"))))))
+                                .executes(ctx -> breakthrough(ctx, EntityArgument.getPlayer(ctx, "player")))))
+                .then(Commands.literal("body")
+                        .executes(TutienCommands::body)
+                        .then(Commands.argument("body", StringArgumentType.string())
+                                .executes(ctx -> bodyLearn(ctx, ctx.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(ctx, "body"))))))
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx, ServerPlayer player) {
@@ -119,5 +127,65 @@ public final class TutienCommands {
         CultivationState state = TutienRealmManager.INSTANCE.get(player.getUUID());
         TutienEvents.tryBreakthrough(player, state);
         return 1;
+    }
+
+    /** /tutien body - show the player's current body and the bodies they can learn. */
+    private static int body(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CultivationState state = TutienRealmManager.INSTANCE.get(player.getUUID());
+        var current = state.currentBody();
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "[Tu Tiên] " + player.getDisplayName().getString()
+                        + " | Thể chất: " + current.displayNameVN()
+                        + " | Lực x" + String.format("%.2f", current.effectivePowerMultiplier())
+                        + " | Tu luyện +" + current.cultivationRateBonus()
+                        + " | Phòng +" + (int) (current.defenseReduction() * 100) + "%"), true);
+
+        var unlockable = BodyTypes.unlockable(state.getRealmTier(), state.getEnlightenment(), current.id());
+        if (unlockable.isEmpty()) {
+            ctx.getSource().sendSuccess(() -> Component.literal(
+                    "[Tu Tiên] Chưa mở khóa được thể chất nào khác."), false);
+        } else {
+            for (var body : unlockable) {
+                ctx.getSource().sendSuccess(() -> Component.literal(
+                        "  - " + body.displayNameVN() + " (tier ≥" + body.minRealmTier()
+                                + ", minh họa ≥" + (int) (body.minEnlightenment() * 100) + "%)"
+                                + ": /tutien body " + body.id()), false);
+            }
+        }
+        return 1;
+    }
+
+    /** /tutien body <id> - learn a body constitution the player has unlocked. */
+    private static int bodyLearn(CommandContext<CommandSourceStack> ctx, ServerPlayer player, String bodyId) {
+        CultivationState state = TutienRealmManager.INSTANCE.get(player.getUUID());
+        var body = BodyTypes.byId(bodyId).orElse(null);
+        if (body == null) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "[Tu Tiên] Không tìm thấy thể chất: " + bodyId + ". Gọi /tutien body để xem danh sách."));
+            return 0;
+        }
+        if (body.id().equals(state.currentBody().id())) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "[Tu Tiên] Đã có thể chất " + body.displayNameVN() + "."));
+            return 0;
+        }
+        if (!state.canLearnBody(bodyId)) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "[Tu Tiên] Chưa đủ điều kiện học " + body.displayNameVN()
+                            + " (cần tier ≥" + body.minRealmTier()
+                            + ", minh họa ≥" + (int) (body.minEnlightenment() * 100) + "%)."));
+            return 0;
+        }
+        if (state.learnBody(bodyId)) {
+            TutienRealmManager.INSTANCE.persist(player.level(), player.getUUID());
+            TutienNetwork.syncTo(player);
+            ctx.getSource().sendSuccess(() -> Component.literal(
+                    "[Tu Tiên] " + player.getDisplayName().getString()
+                            + " đã thuần hóa thể chất " + body.displayNameVN() + "!"), true);
+            return 1;
+        }
+        ctx.getSource().sendFailure(Component.literal("[Tu Tiên] Học thể chất thất bại."));
+        return 0;
     }
 }
