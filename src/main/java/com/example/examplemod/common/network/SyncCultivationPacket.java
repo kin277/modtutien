@@ -3,7 +3,7 @@ package com.example.examplemod.common.network;
 import com.example.examplemod.core.CultivationState;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.protocol.PacketFlow;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.SimpleChannel;
 
 /** Server -> client: full authoritative cultivation state sync. */
@@ -14,7 +14,7 @@ public record SyncCultivationPacket(CultivationState state) implements TutienPac
     }
 
     public static void register(SimpleChannel channel) {
-        channel.messageBuilder(SyncCultivationPacket.class, TutienNetwork.nextIndex()).direction(PacketFlow.SERVER_TO_CLIENT)
+        channel.messageBuilder(SyncCultivationPacket.class, TutienNetwork.nextIndex(), NetworkDirection.SERVER_TO_CLIENT)
                 .encoder(SyncCultivationPacket::encode)
                 .decoder(SyncCultivationPacket::new)
                 .consumerMainThread(SyncCultivationPacket::handle)

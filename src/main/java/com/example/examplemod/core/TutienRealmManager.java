@@ -5,7 +5,9 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import com.mojang.serialization.Codec;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
@@ -86,36 +88,26 @@ public final class TutienRealmManager {
 
     public static class Saved extends SavedData {
 
-        public static final SavedData.Factory<Saved> FACTORY = new SavedData.Factory<>(
+        /** Serialization codec: maps each player UUID to its CultivationState tag. */
+        private static final Codec<Saved> CODEC = Codec.mapOf(Codec.STRING.xmap(UUID::fromString, UUID::toString), CompoundTag.CODEC)
+                .xmap(
+                        map -> {
+                            Saved saved = new Saved();
+                            saved.players.putAll(map);
+                            return saved;
+                        },
+                        saved -> new java.util.HashMap<>(saved.players)
+                );
+
+        public static final SavedDataType<Saved> TYPE = new SavedDataType<>(
+                DATA_NAME,
                 Saved::new,
-                Saved::load
+                CODEC
         );
 
         private final Map<UUID, CompoundTag> players = new ConcurrentHashMap<>();
 
         public Saved() {
-        }
-
-        private static Saved load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
-            Saved saved = new Saved();
-            CompoundTag playersTag = tag.getCompound("players");
-            for (String key : playersTag.getAllKeys()) {
-                try {
-                    saved.players.put(UUID.fromString(key), playersTag.getCompound(key));
-                } catch (IllegalArgumentException ignored) {
-                    // skip malformed uuid
-                }
-            }
-            return saved;
-        }
-
-        @Override
-        public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
-            CompoundTag playersTag = new CompoundTag();
-            players.forEach((uuid, stateTag) -> playersTag.put(uuid.toString(), stateTag));
-            tag.put("players", playersTag);
-            tag.putInt("version", 1);
-            return tag;
         }
 
         public void put(UUID playerId, CultivationState state) {
@@ -154,7 +146,7 @@ public final class TutienRealmManager {
             return Optional.empty();
         }
         try {
-            return Optional.of(level.getDataStorage().computeIfAbsent(Saved.FACTORY, DATA_NAME));
+            return Optional.of(level.getDataStorage().computeIfAbsent(Saved.TYPE, DATA_NAME));
         } catch (RuntimeException e) {
             LOGGER.warn("[TuTien] Failed to access realm saved data: {}", e.getMessage());
             return Optional.empty();

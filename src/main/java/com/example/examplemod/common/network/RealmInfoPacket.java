@@ -3,7 +3,7 @@ package com.example.examplemod.common.network;
 import com.example.examplemod.core.TutienRealm;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.protocol.PacketFlow;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.SimpleChannel;
 
 /**
@@ -26,7 +26,7 @@ public record RealmInfoPacket(int tier, String name, String group, String nextNa
     }
 
     public static void register(SimpleChannel channel) {
-        channel.messageBuilder(RealmInfoPacket.class, TutienNetwork.nextIndex()).direction(PacketFlow.SERVER_TO_CLIENT)
+        channel.messageBuilder(RealmInfoPacket.class, TutienNetwork.nextIndex(), NetworkDirection.SERVER_TO_CLIENT)
                 .encoder(RealmInfoPacket::encode)
                 .decoder(RealmInfoPacket::new)
                 .consumerMainThread(RealmInfoPacket::handle)
